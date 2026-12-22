@@ -1,0 +1,13 @@
+# Local on-demand model runtime (optional).
+# Needed only for backend="local" (/api/v1/extract), /api/v1/enrich and the
+# /api/v1/models/* endpoints. The vLLM-backend deployment does not need these.
+#
+# Install (Windows, CUDA GPU):
+#   pip install -r requirements.txt
+#   pip install torch --index-url https://download.pytorch.org/whl/cu128
+#   pip install bitsandbytes gliner
+#
+# bitsandbytes requires torch>=2.6; on Windows the default PyPI torch is
+# CPU-only, so install the CUDA build from the PyTorch index as above.
+bitsandbytes>=0.45.0
+gliner>=0.2.30

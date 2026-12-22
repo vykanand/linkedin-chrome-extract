@@ -1,0 +1,23 @@
+# --- Environment / local secrets (keep .env.example as the template) ---
+.env
+!.env.example
+
+# --- Debug HTML dumps: real captured page data (PII), large — never commit ---
+app/html_dumps/
+html_dumps/
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+env/
+
+# --- OS / editor ---
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

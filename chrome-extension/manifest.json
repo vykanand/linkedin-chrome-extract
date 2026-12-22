@@ -1,0 +1,19 @@
+{
+  "manifest_version": 3,
+  "name": "DOM Scraper Extractor",
+  "version": "1.0",
+  "description": "Send the current page HTML to the DOM scraper API and show the structured JSON output.",
+  "permissions": ["activeTab", "scripting"],
+  "host_permissions": ["http://localhost:8000/*"],
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["harvest.js", "content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "DOM Scraper Extract"
+  }
+}
