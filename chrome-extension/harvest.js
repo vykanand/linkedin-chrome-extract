@@ -1,5 +1,5 @@
-// harvest.js — shared page-harvesting logic (loaded as a content script BEFORE
-// content.js, and callable from the popup via chrome.scripting.executeScript).
+// harvest.js — page-harvesting logic, loaded as a content script and invoked
+// by the popup via chrome.scripting.executeScript.
 //
 // Exposes window.__domScraperHarvest():
 //   1. scrolls the page (window + inner scroll containers + scrollIntoView on
