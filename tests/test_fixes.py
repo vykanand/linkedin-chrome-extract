@@ -430,6 +430,75 @@ def test_experience_section_priority_over_headline():
     assert data["phone"] == "9818797782"
 
 
+def test_experience_company_not_work_mode():
+    """Regression (the 'Hybrid' bug): when LinkedIn hasn't hydrated the
+    company-name sub-element, an Experience entry shows the job title, dates,
+    and a STANDALONE work-mode line ('Hybrid'/'Remote'/'On-site'). The work
+    mode must never become the company — it stays null."""
+    from app.services.rules import extract_experience_section
+
+    html = """
+    <html><body><main>
+      <section>
+        <h2>Experience</h2>
+        <ul>
+          <li>
+            <a href="https://www.linkedin.com/company/1073/"><div>
+              <p>Director</p>
+              <p>Oct 2026 - Present &#183; 3 mos</p>
+              <p>Hybrid</p>
+            </div></a>
+          </li>
+        </ul>
+      </section>
+    </main></body></html>
+    """
+    entries = extract_experience_section(html)
+    assert len(entries) == 1
+    assert entries[0]["job_title"] == "Director"
+    assert entries[0]["company"] != "Hybrid"
+    assert entries[0]["company"] is None  # company unhydrated -> stays null
+
+
+def test_experience_company_falls_back_to_headline():
+    """When the Experience company is unhydrated (null), the top-card headline
+    'X at Y' supplies the real company instead of the work mode."""
+    html = """
+    <html><body><main>
+      <h2>Jane Smith</h2>
+      <div><span>Director at EY</span></div>
+      <section>
+        <h2>Experience</h2>
+        <ul>
+          <li>
+            <a href="https://www.linkedin.com/company/1073/"><div>
+              <p>Director</p>
+              <p>Oct 2026 - Present &#183; 3 mos</p>
+              <p>Hybrid</p>
+            </div></a>
+          </li>
+        </ul>
+      </section>
+    </main></body></html>
+    """
+    data = deterministic_extract(html, LINKEDIN_SCHEMA)
+    assert data["job_title"] == "Director"
+    assert data["company_name"] == "EY"  # from the headline, not "Hybrid"
+
+
+def test_profile_location_extracted():
+    """The 'location' field returns the profile's own location (top card)."""
+    html = """
+    <html><body><main>
+      <h2>Jane Smith</h2>
+      <div>Kolkata, West Bengal, India</div>
+    </main></body></html>
+    """
+    schema = {"type": "object", "properties": {"location": {"type": ["string", "null"]}}}
+    data = deterministic_extract(html, schema)
+    assert data["location"] == "Kolkata, West Bengal, India"
+
+
 def test_experience_section_evidence_and_enrichment():
     from app.services.rules import collect_enrichment
 

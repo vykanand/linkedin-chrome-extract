@@ -116,6 +116,12 @@ _EMPLOYMENT_TYPES = frozenset({
 # headline fallback ("X at Y") can supply the real value instead.
 _DATE_TOKEN_LINE_RE = re.compile(r"^(?:present|current|i\s+am\s+here)$", re.I)
 
+# Work-mode lines ("Hybrid" / "Remote" / "On-site") that LinkedIn renders as a
+# STANDALONE line under the role. Like the date-token placeholders, these are
+# never a company name — when the company sub-element hasn't hydrated, the
+# work mode would otherwise be mis-read as the company (the "Hybrid" bug).
+_WORK_MODE_LINE_RE = re.compile(r"^(?:hybrid|remote|on-?site|on\s+site)$", re.I)
+
 
 # Tags whose content is never visible text (scripts/styles carry hashes,
 # timestamps and IDs that must not leak into regex extraction).
@@ -578,6 +584,10 @@ def _parse_exp_entry(li) -> dict[str, Any] | None:
         # Skip unhydrated placeholders ("Present"/"Current" standing alone):
         # they are date-range terminal tokens, never a company name.
         if _DATE_TOKEN_LINE_RE.match(line):
+            continue
+        # Skip standalone work-mode lines ("Hybrid"/"Remote"/"On-site") — they
+        # are the work mode, never a company name (the "Hybrid" bug).
+        if _WORK_MODE_LINE_RE.match(line.strip()):
             continue
         rest.append(line)
 

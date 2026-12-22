@@ -57,6 +57,23 @@ class Settings(BaseSettings):
     LOCAL_MAX_CHUNKS: int = 20               # cap chunks per request (latency guard)
     LOCAL_CHUNK_CHARS: int = 4000            # text chunk size for local extraction
 
+    # ------------------------------------------------------------------ Local GGUF (llama.cpp)
+    # In-process GGUF runtime for the "AI Extract" pipeline
+    # (POST /api/v1/extract-ai). The model is a ReaderLM-style reading model
+    # (Qwen2 0.5B fine-tuned HTML -> Markdown) served by llama-cpp-python.
+    # It is loaded once at server startup and reused for every request.
+    GGUF_ENABLED: bool = True
+    GGUF_MODEL_PATH: str = "reader-lm-0.5b-Q4_0.gguf"  # relative to app root or absolute
+    GGUF_LOAD_ON_STARTUP: bool = True     # warm the model in the background at boot
+    GGUF_N_CTX: int = 8192                # context window (tokens)
+    GGUF_N_GPU_LAYERS: int = 0            # 0 = CPU only (PyPI wheels are CPU builds)
+    GGUF_N_THREADS: int = 0               # 0 = llama.cpp auto-detect
+    GGUF_TEMPERATURE: float = 0.0         # greedy decoding: reproducible output
+    GGUF_MAX_NEW_TOKENS: int = 1536       # generation cap per HTML chunk (markdown mode)
+    GGUF_JSON_MAX_NEW_TOKENS: int = 512   # generation cap for the JSON field pass
+    GGUF_MAX_CHUNKS: int = 6              # cap LLM chunks per request (CPU latency guard)
+    GGUF_CHUNK_CHARS: int = 6000          # semantic chunk size fed to the GGUF model
+
     # ------------------------------------------------------------------ Phone formatting
     # Optional country-code override for bare (country-code-less) phone
     # numbers. Empty (default) = infer the country from the profile's own

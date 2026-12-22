@@ -15,11 +15,13 @@ const API_URL = "http://localhost:8000/api/v1/extract";
 // Default LinkedIn-style profile schema the model is guided to fill.
 // website/linkedin are pulled from the contact-info modal (highest reliability)
 // and used to fetch deeper contact details from the person's own site.
+// location is the profile's own location (top card / contact modal).
 const DEFAULT_SCHEMA = {
   type: "object",
   properties: {
     job_title: { type: ["string", "null"] },
     company_name: { type: ["string", "null"] },
+    location: { type: ["string", "null"] },
     experience: { type: ["string", "null"] },
     email: { type: ["string", "null"] },
     phone: { type: ["string", "null"] },
