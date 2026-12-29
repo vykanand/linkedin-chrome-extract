@@ -21,3 +21,5 @@ env/
 Thumbs.db
 .idea/
 .vscode/
+# Local LLM model weights - never commit
+*.gguf
